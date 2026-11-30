@@ -1,0 +1,22 @@
+name: teaching_workload
+description: "Учебная нагрузка"
+publish_to: none
+version: 0.2.0+2
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  archive: 3.6.1
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/reports/
