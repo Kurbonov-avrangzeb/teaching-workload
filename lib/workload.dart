@@ -52,6 +52,13 @@ String hoursText(int? units) {
 class Hours {
   const Hours(this.first, this.second, this.year);
   static const zero = Hours(0, 0, 0);
+  static Hours sum(Iterable<Hours> values) =>
+      values.fold<Hours?>(
+        null,
+        (total, hours) => total == null ? hours : total + hours,
+      ) ??
+      zero;
+
   final int? first;
   final int? second;
   final int year;

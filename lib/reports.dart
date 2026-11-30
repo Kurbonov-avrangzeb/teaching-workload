@@ -34,8 +34,6 @@ const _blocks = [
 ];
 
 Object _hour(int? value) => value == null ? _missing : value / 1000;
-Hours _sum(Iterable<Hours> rows) =>
-    rows.fold<Hours?>(null, (a, b) => a == null ? b : a + b) ?? Hours.zero;
 Object _total(int? value, List<int> rows, int col) {
   if (value == null || rows.isEmpty) return _hour(value);
   final addresses = rows.map((r) => '${column(col)}$r');
@@ -141,11 +139,11 @@ class WorkloadReport {
 
   Iterable<String> preview(ReportFormat format) sync* {
     if (format == ReportFormat.r1 || format == ReportFormat.r3 && !staffing) {
-      yield 'Учебные часы · ${_sum(plans.map(data.hours)).description}';
+      yield 'Учебные часы · ${Hours.sum(plans.map(data.hours)).description}';
     }
     if (format != ReportFormat.r1) {
       final assigned = assignments.where((a) => a.ref('teacher') != null);
-      yield 'Назначено преподавателям · ${_sum(assigned.map(data.hours)).description}';
+      yield 'Назначено преподавателям · ${Hours.sum(assigned.map(data.hours)).description}';
     }
     yield 'Групп в выбранной области · ${groups.length}';
     yield* warnings(format);
@@ -246,7 +244,7 @@ class WorkloadReport {
         'Ҷамъ · Учебные часы',
         null,
         null,
-        _total(_sum(lines.map(data.hours)).year, planRows, 5),
+        _total(Hours.sum(lines.map(data.hours)).year, planRows, 5),
       ], style: 29);
     }
   }
@@ -370,7 +368,7 @@ class WorkloadReport {
         ], style: 14);
       }
       final sheetRows = [for (var r = 14; r < 14 + rows.length; r++) r];
-      final total = _sum(rows.map(data.hours));
+      final total = Hours.sum(rows.map(data.hours));
       s.row(
         [
           null,
@@ -400,7 +398,7 @@ class WorkloadReport {
   }
 
   Hours _matrixHours(Iterable<Entry> lines) => staffing
-      ? _sum(
+      ? Hours.sum(
           assignments
               .where(
                 (a) =>
@@ -409,7 +407,7 @@ class WorkloadReport {
               )
               .map(data.hours),
         )
-      : _sum(lines.map(data.hours));
+      : Hours.sum(lines.map(data.hours));
 
   void _matrix(ReportBook book) {
     final groupList = groups.toList()
@@ -548,11 +546,11 @@ class WorkloadReport {
       balance.row([
         groupName(g),
         course(g),
-        _hour(_sum(lines.map(data.hours)).year),
-        _hour(_sum(balances.map((b) => b.need)).year),
-        _hour(_sum(balances.map((b) => b.assigned)).year),
-        _hour(_sum(balances.map((b) => b.vacant)).year),
-        _hour(_sum(balances.map((b) => b.remaining)).year),
+        _hour(Hours.sum(lines.map(data.hours)).year),
+        _hour(Hours.sum(balances.map((b) => b.need)).year),
+        _hour(Hours.sum(balances.map((b) => b.assigned)).year),
+        _hour(Hours.sum(balances.map((b) => b.vacant)).year),
+        _hour(Hours.sum(balances.map((b) => b.remaining)).year),
       ], style: 7);
     }
     _summary(book, macro: false);
@@ -601,7 +599,7 @@ class WorkloadReport {
           .map((l) => l.ref('subject')!)
           .toSet()
           .map((id) => data.name(data.entries[id]!));
-      final h = _sum(bucket.value.map(data.hours));
+      final h = Hours.sum(bucket.value.map(data.hours));
       final row = s.length + 1;
       s.row([
         i + 1,
